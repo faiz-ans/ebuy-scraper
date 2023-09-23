@@ -5,11 +5,7 @@ import re
 import time
 import random
 
-def refresh_page():
-    # Your code for the action to execute every minute
-    pyautogui.hotkey('ctrl', 'r')
-
-def get_new_rfqs():
+def get_page_text():
     # Send Ctrl+A to select all text in the window
     pyautogui.hotkey("ctrl", "a")
 
@@ -17,16 +13,24 @@ def get_new_rfqs():
     pyautogui.hotkey("ctrl", "c")
 
     # Retrieve the copied text from the clipboard
-    page_text = clipboard.paste()
+    return clipboard.paste()
 
-    # Define a regular expression pattern to match "RFQ" followed by 7 digits
+def refresh_page():
+    # Send Ctrl+R to refresh page
+    pyautogui.hotkey('ctrl', 'r')
+
+    # Wait for page refresh
+    time.sleep(10)
+
+def get_new_rfqs(page_text):
+    # Regular expression pattern to match "RFQ" followed by 7 digits
     pattern = r"RFQ\d{7}"
+
+    # Regular expression pattern to match "RFQ" followed by 7 digits and "Cancelled" with whitespace in between
+    cancelled_pattern = r"RFQ\d{7}\s+Cancelled"
 
     # Find all matching substrings using the regular expression pattern
     rfq_matches = re.findall(pattern, page_text)
-
-    # Define a regular expression pattern to match "RFQ" followed by 7 digits and "Cancelled" with only whitespace in between
-    cancelled_pattern = r"RFQ\d{7}\s+Cancelled"
 
     # Find all matching substrings using the regular expression pattern
     rfq_cancelled_matches = re.findall(cancelled_pattern, page_text)
@@ -45,23 +49,32 @@ def check_rfq(rfq):
     # Copy the search string to the clipboard
     clipboard.copy(rfq)
 
-    # Simulate Ctrl+F to open the Find dialog
+    # Send Ctrl+F to open the Find dialog
     pyautogui.hotkey("ctrl", "f")
 
     # Wait for the Find dialog to appear (you may need to adjust the delay)
     time.sleep(2)
 
-    # Simulate Ctrl+V to paste the search string into the Find input field
+    # Send Ctrl+V to paste the search string into the Find input field
     pyautogui.hotkey("ctrl", "v")
 
     # Wait for a moment to allow Firefox to perform the search
     time.sleep(2)
 
-    # Simulate Esc to close the Find dialog
+    # Send Esc to close the Find dialog
     pyautogui.press("esc")
 
-    # Simulate Enter to open the link of the found string (assuming it's a link)
+    # Send Enter to open the link of the found string (assuming it's a link)
     pyautogui.press("enter")
+
+    # Wait for page to load
+    time.sleep(15)
+
+    # Logic to look for Part/Item Number
+
+
+    # Send Alt+LeftArrow to return to the RFQ list
+    pyautogui.hotkey("alt", "left")
 
 def main():
     # Find the Firefox window by its title or other properties
@@ -76,24 +89,41 @@ def main():
     while True:
         current_time = time.time()
 
-        # Execute the action every minute with a random delay
-        refresh_page()
+        # Retrieve page text
+        page_text = get_page_text()
 
-        # Check if 15 minutes have passed to execute the 15-minute action
+        # If window is on the right page
+        if "47QSMA20D08QF" in page_text:
+            # Refresh page to keep log in session alive
+            refresh_page()
+        else:
+            # Else prompt for intervention
+            print("Login required")
+            break
+
+        # If 15 minutes have passed
         if current_time - last_15_minute_action_time >= 15 * 60:
             last_15_minute_action_time = current_time
 
             # Get new RFQs
-            new_rfqs = get_new_rfqs()
+            new_rfqs = get_new_rfqs(page_text)
 
             # If there are new RFQs
             if new_rfqs:
-                for rfq in new_rfqs:
-                    check_rfq(rfq)
+                print(new_rfqs)
+                with open("checked.txt", "a") as file:
+                    for rfq in new_rfqs:
+                        # Get part numbers of each RFQ 
+                        check_rfq(rfq)
 
-        # Sleep for a random duration between 0 to 30 seconds
+                        # Write checked RFQ to checked file
+                        file.write(rfq + "\n")
+            else:
+                print("No new RFQs")
+
+        # Sleep for a 2 minutes and a random duration between 0 to 30 seconds
         random_delay = random.randint(0, 30)
-        time.sleep(60 + random_delay)
+        time.sleep(120 + random_delay)
 
 if __name__ == "__main__":
     main()
