@@ -77,17 +77,17 @@ def check_rfq(rfq):
     pyautogui.hotkey("alt", "left")
 
 def main():
-    # Find the Firefox window by its title or other properties
-    firefox_window = gw.getWindowsWithTitle("Firefox Developer Edition")[0]  # Replace with the actual window title
-
-    # Activate the Firefox window
-    firefox_window.activate()
-
     # Set initial time
     last_15_minute_action_time = time.time()
     
     while True:
         current_time = time.time()
+
+        # Find the Firefox window by its title or other properties
+        browser_window = gw.getWindowsWithTitle("Firefox Developer Edition")[0]  # Replace with the actual window title
+
+        # Activate the Firefox window
+        browser_window.activate()
 
         # Retrieve page text
         page_text = get_page_text()
@@ -100,7 +100,7 @@ def main():
             # Else prompt for intervention
             print("Login required")
             break
-
+        '''
         # If 15 minutes have passed
         if current_time - last_15_minute_action_time >= 15 * 60:
             last_15_minute_action_time = current_time
@@ -120,7 +120,7 @@ def main():
                         file.write(rfq + "\n")
             else:
                 print("No new RFQs")
-
+        '''
         # Sleep for a 2 minutes and a random duration between 0 to 30 seconds
         random_delay = random.randint(0, 30)
         time.sleep(120 + random_delay)
