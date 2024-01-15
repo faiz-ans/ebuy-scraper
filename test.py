@@ -74,22 +74,27 @@ def get_part_info():
     page_text = clipboard.paste()
 
     # Remove everything before "RFQ Details"
-    rfq_info = re.sub(r'.*?RFQ Details\s+RFQ ID', 'RFQ Details\nRFQ ID', page_text, flags=re.DOTALL)
+    #rfq_info = re.sub(r'.*?RFQ Details\s+RFQ ID', 'RFQ Details\nRFQ ID', page_text, flags=re.DOTALL)
 
     # Remove everything after and including "Quote Details"
-    rfq_info = re.sub(r'Quote Details.*', '', rfq_info, flags=re.DOTALL)
+    #rfq_info = re.sub(r'Quote Details.*', '', rfq_info, flags=re.DOTALL)
 
-    # // FOR DEV PURPOSES //  
-    # Get RFQ ID Number
+
+    # // FOR DEV PURPOSES //
+      
+    # Get RFQ ID Number and write RFQ to file
     rfq_id = re.search(r'RFQ ID\s+(\w+)\s+RFQ Title', page_text, flags=re.DOTALL)
-    # Write relevant RFQ Info to file
     with open(rfq_id.group(1) + '.txt', 'w') as file:
-        file.write(rfq_info)
+        file.write(page_text)
+
     # // END DEV CODE //
 
-    get_attachments(rfq_info)
 
-    get_line_items(rfq_info)
+    # Get and print attachments
+    get_attachments(page_text)
+
+    # Get and print line items
+    get_line_items(page_text)
 
 
 def too_many_line_items():
@@ -108,7 +113,28 @@ def too_many_line_items():
         if line_items_text:
             print(line_items_text)
         else:
-            print("Too Many Bruh")
+            # Too many line items
+
+            # Copy the search string to the clipboard
+            clipboard.copy("Line Items")
+
+            # Send Ctrl+F to open the Find dialog
+            pyautogui.hotkey("ctrl", "f")
+
+            # Wait for the Find dialog to appear (you may need to adjust the delay)
+            time.sleep(2)
+
+            # Send Ctrl+V to paste the search string into the Find input field
+            pyautogui.hotkey("ctrl", "v")
+
+            # Wait for a moment to allow Firefox to perform the search
+            time.sleep(2)
+
+            # Send Esc to close the Find dialog
+            pyautogui.press("esc")
+
+            # Send Enter to open the link of the found string (assuming it's a link)
+            pyautogui.press("enter")
 
 def main():
     get_part_info()
