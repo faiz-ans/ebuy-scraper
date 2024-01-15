@@ -8,31 +8,21 @@ import time
 #openai.api_key = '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'
 #openai.organization = "org-BgbYqUiJY2Bg1cc0ynIsK6qI"
 
-def get_line_items():
-    # Find the Firefox window by its title or other properties
-    firefox_window = gw.getWindowsWithTitle("Firefox Developer Edition")[0]  # Replace with the actual window title
+def expand_description():
+    show_more_coords = pyautogui.locateOnScreen('show_more.png')
 
-    # Activate the Firefox window
-    firefox_window.activate()
+    if show_more_coords:
+        # Calculate the center of the text and click it
+        show_more_center = (
+            show_more_coords[0] + show_more_coords[2] // 2,
+            show_more_coords[1] + show_more_coords[3] // 2
+        )
+        pyautogui.click(show_more_center)
 
-    # Send Ctrl+A to select all text in the window
-    pyautogui.hotkey("ctrl", "a")
+        # Wait for content to load
+        time.sleep(10)
 
-    # Send Ctrl+C to copy the selected text to the clipboard
-    pyautogui.hotkey("ctrl", "c")
-
-    # Retrieve the copied text from the clipboard
-    page_text = clipboard.paste()
-
-    # Remove everything before and including "Category(s)"
-    rfq_info = re.sub(r'.*?Category\(s\)', '', page_text, flags=re.DOTALL)
-
-    # Remove everything after and including "Quote Details"
-    rfq_info = re.sub(r'Quote Details.*', '', rfq_info, flags=re.DOTALL)
-
-    with open('page.txt', 'w') as file:
-        file.write(rfq_info)
-
+def get_attachments(rfq_info):
     # Pattern to find "Attachments"
     pattern_attachments = r"Attachments\s*(.*?)(Line Items|$|Shipping Addresses)"
 
@@ -49,6 +39,7 @@ def get_line_items():
         else:
             print("Too Many Bruh")
 
+def get_line_items(rfq_info):
     # Pattern to find "Line Items" and text between it and "Shipping Addresses"
     pattern_line_items = r"Line Items - \d+(.*?)(Shipping Addresses|$)"
 
@@ -62,6 +53,44 @@ def get_line_items():
             print(line_items_text)
         else:
             print("Too Many Bruh")
+
+def get_part_info():
+    # Find the Firefox window by its title or other properties
+    firefox_window = gw.getWindowsWithTitle("Firefox Developer Edition")[0]  # Replace with the actual window title
+
+    # Activate the Firefox window
+    firefox_window.activate()
+
+    # Show full RFQ description text
+    expand_description()
+
+    # Send Ctrl+A to select all text in the window
+    pyautogui.hotkey("ctrl", "a")
+
+    # Send Ctrl+C to copy the selected text to the clipboard
+    pyautogui.hotkey("ctrl", "c")
+
+    # Retrieve the copied text from the clipboard
+    page_text = clipboard.paste()
+
+    # Remove everything before "RFQ Details"
+    rfq_info = re.sub(r'.*?RFQ Details\s+RFQ ID', 'RFQ Details\nRFQ ID', page_text, flags=re.DOTALL)
+
+    # Remove everything after and including "Quote Details"
+    rfq_info = re.sub(r'Quote Details.*', '', rfq_info, flags=re.DOTALL)
+
+    # // FOR DEV PURPOSES //  
+    # Get RFQ ID Number
+    rfq_id = re.search(r'RFQ ID\s+(\w+)\s+RFQ Title', page_text, flags=re.DOTALL)
+    # Write relevant RFQ Info to file
+    with open(rfq_id.group(1) + '.txt', 'w') as file:
+        file.write(rfq_info)
+    # // END DEV CODE //
+
+    get_attachments(rfq_info)
+
+    get_line_items(rfq_info)
+
 
 def too_many_line_items():
     with open('toomanylineitems.txt', 'r') as file:
@@ -82,7 +111,7 @@ def too_many_line_items():
             print("Too Many Bruh")
 
 def main():
-    get_line_items()
+    get_part_info()
 
 if __name__ == "__main__":
     main()

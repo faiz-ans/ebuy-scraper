@@ -1,0 +1,43 @@
+RFQ Details
+RFQ ID
+RFQ1673283
+RFQ Title
+Office supplies
+Description
+
+
+            To obtain a quote for the amount of line items on the request.
+            
+        
+Contact
+Shane O'connor
+Department of Homeland Security
+United States Coast Guard
+shane.c.o'connor@uscg.mil
+8604448286
+
+The buyer has selected to allow offerings from the following Complementary SINs on this RFQ:
+
+Please identify items included in your quote that fall under these SINs, accordingly.
+RFQ Issue Date
+
+01/10/2024 10:17 AM EST
+RFQ Close Date
+
+01/15/2024 10:00 AM EST
+Time remaining: 0D 3H 7M
+Delivery
+
+30 days After Receipt of Order (ARO)
+Category(s)
+
+Line Items - 24
+Shipping Addresses
+# 	Address 	Individual Receiving Shipment
+1 	
+US Coast Guard
+15 Mohegan Avenue
+New London, CT 06320
+	
+Shane O'Connor (860) 444-8286
+shane.c.o'connor@uscg.mil

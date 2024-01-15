@@ -121,9 +121,9 @@ def main():
             else:
                 print("No new RFQs")
                 
-        # Sleep for a 2 minutes and a random duration between 0 to 30 seconds
+        # Sleep for a 5 minutes and a random duration between 0 to 30 seconds
         random_delay = random.randint(0, 30)
-        time.sleep(120 + random_delay)
+        time.sleep(300 + random_delay)
 
 if __name__ == "__main__":
     main()
