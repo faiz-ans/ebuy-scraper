@@ -9,20 +9,43 @@ import time
 #openai.organization = "org-BgbYqUiJY2Bg1cc0ynIsK6qI"
 
 def expand_description():
-    show_more_coords = pyautogui.locateOnScreen('show_more.png')
+    try: 
+        # Locate "show more" link
+        show_more_coords = pyautogui.locateOnScreen('images/show_more.png')
 
-    if show_more_coords:
-        # Calculate the center of the text and click it
-        show_more_center = (
+        # If found, click its center
+        pyautogui.click(
             show_more_coords[0] + show_more_coords[2] // 2,
             show_more_coords[1] + show_more_coords[3] // 2
         )
-        pyautogui.click(show_more_center)
 
         # Wait for content to load
         time.sleep(10)
+    
+    # If "show more" link not found, continue
+    except pyautogui.ImageNotFoundException:
+        pass 
 
-def get_attachments(rfq_info):
+def expand_line_items():
+    # Copy the search string to the clipboard
+    clipboard.copy("Line Items -")
+
+    pyautogui.hotkey("ctrl", "f")
+    time.sleep(5)
+
+    pyautogui.hotkey("ctrl", "v")
+    time.sleep(5)
+
+    pyautogui.hotkey("esc")
+    time.sleep(5)
+
+    pyautogui.hotkey("tab")
+    time.sleep(2)   
+
+    pyautogui.hotkey("enter")
+    time.sleep(5)  
+
+def get_attachments_old(rfq_info):
     # Pattern to find "Attachments"
     pattern_attachments = r"Attachments\s*(.*?)(Line Items|$|Shipping Addresses)"
 
@@ -54,7 +77,7 @@ def get_line_items(rfq_info):
         else:
             print("Too Many Bruh")
 
-def get_part_info():
+def get_parts():
     # Find the Firefox window by its title or other properties
     firefox_window = gw.getWindowsWithTitle("Firefox Developer Edition")[0]  # Replace with the actual window title
 
@@ -79,7 +102,6 @@ def get_part_info():
     # Remove everything after and including "Quote Details"
     #rfq_info = re.sub(r'Quote Details.*', '', rfq_info, flags=re.DOTALL)
 
-
     # // FOR DEV PURPOSES //
       
     # Get RFQ ID Number and write RFQ to file
@@ -91,7 +113,7 @@ def get_part_info():
 
 
     # Get and print attachments
-    get_attachments(page_text)
+    #get_attachments(page_text)
 
     # Get and print line items
     get_line_items(page_text)
@@ -137,7 +159,7 @@ def too_many_line_items():
             pyautogui.press("enter")
 
 def main():
-    get_part_info()
+    get_parts()
 
 if __name__ == "__main__":
     main()

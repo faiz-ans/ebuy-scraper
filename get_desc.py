@@ -15,7 +15,7 @@ def main():
     clipboard.copy("rfq-info-header-description")
 
     pyautogui.hotkey("ctrl", "shift", "c")
-    time.sleep(2)
+    time.sleep(5)
 
     pyautogui.hotkey("ctrl", "f")
     time.sleep(2)
@@ -26,19 +26,26 @@ def main():
     pyautogui.hotkey("enter")
     time.sleep(5)
 
-    pyautogui.hotkey("tab")
-    pyautogui.hotkey("tab")
-    pyautogui.hotkey("tab")
-    time.sleep(2)
+    try:
+        pyautogui.locateOnScreen('images/no_matches.png')
 
-    pyautogui.hotkey("ctrl", "c")
-    time.sleep(2)
+        pyautogui.hotkey("tab")
+        pyautogui.hotkey("tab")
+        pyautogui.hotkey("tab")
+        time.sleep(2)
 
-    pyautogui.hotkey("ctrl", "shift", "i")
-    time.sleep(2)
+        pyautogui.hotkey("ctrl", "c")
+        time.sleep(2)
 
-    # Retrieve the copied text from the clipboard
-    return clipboard.paste()
+        pyautogui.hotkey("ctrl", "shift", "i")
+        time.sleep(2)
+
+        # Retrieve the copied text from the clipboard
+        return clipboard.paste()
+    
+    except pyautogui.ImageNotFoundException:
+        pyautogui.hotkey("ctrl", "shift", "i")
+        pass        
 
 if __name__ == "__main__":
     main()
