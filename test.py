@@ -31,10 +31,10 @@ def expand_line_items():
     clipboard.copy("Line Items -")
 
     pyautogui.hotkey("ctrl", "f")
-    time.sleep(5)
+    time.sleep(2)
 
     pyautogui.hotkey("ctrl", "v")
-    time.sleep(5)
+    time.sleep(2)
 
     pyautogui.hotkey("esc")
     time.sleep(5)
